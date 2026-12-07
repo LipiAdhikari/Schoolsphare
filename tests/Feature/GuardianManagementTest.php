@@ -156,4 +156,74 @@ class GuardianManagementTest extends TestCase
             'guardian_id' => $guardian->id,
         ]);
     }
+
+    /**
+     * Test a linked guardian cannot take an email already used by another user.
+     */
+    public function test_updating_guardian_to_another_users_email_is_rejected(): void
+    {
+        $linkedUser = User::factory()->parent()->create(['email' => 'linked.parent@example.com']);
+        $guardian = Guardian::create([
+            'user_id' => $linkedUser->id,
+            'first_name' => 'Grace',
+            'last_name' => 'Hopper',
+            'relationship' => 'Mother',
+            'phone' => '+1 (555) 321-0001',
+            'email' => 'linked.parent@example.com',
+        ]);
+        $otherUser = User::factory()->create(['email' => 'taken.parent@example.com']);
+
+        $response = $this->actingAs($this->admin)->put("/admin/guardians/{$guardian->id}", [
+            'first_name' => 'Grace',
+            'last_name' => 'Hopper',
+            'relationship' => 'Mother',
+            'phone' => '+1 (555) 321-0001',
+            'email' => 'taken.parent@example.com',
+        ]);
+
+        $response->assertSessionHasErrors('email');
+        $this->assertDatabaseHas('guardians', [
+            'id' => $guardian->id,
+            'email' => 'linked.parent@example.com',
+        ]);
+        $this->assertDatabaseHas('users', [
+            'id' => $linkedUser->id,
+            'email' => 'linked.parent@example.com',
+        ]);
+        $this->assertDatabaseHas('users', [
+            'id' => $otherUser->id,
+            'email' => 'taken.parent@example.com',
+        ]);
+    }
+
+    /**
+     * Test a linked guardian can keep its own email when updating other fields.
+     */
+    public function test_updating_guardian_with_own_linked_email_succeeds(): void
+    {
+        $linkedUser = User::factory()->parent()->create(['email' => 'own.parent@example.com']);
+        $guardian = Guardian::create([
+            'user_id' => $linkedUser->id,
+            'first_name' => 'Molly',
+            'last_name' => 'Weasley',
+            'relationship' => 'Mother',
+            'phone' => '+1 (555) 321-0002',
+            'email' => 'own.parent@example.com',
+        ]);
+
+        $response = $this->actingAs($this->admin)->put("/admin/guardians/{$guardian->id}", [
+            'first_name' => 'Molly',
+            'last_name' => 'Weasley',
+            'relationship' => 'Mother',
+            'phone' => '+1 (555) 999-0002',
+            'email' => 'own.parent@example.com',
+        ]);
+
+        $response->assertRedirect("/admin/guardians/{$guardian->id}");
+        $response->assertSessionHasNoErrors();
+        $this->assertDatabaseHas('guardians', [
+            'id' => $guardian->id,
+            'phone' => '+1 (555) 999-0002',
+        ]);
+    }
 }

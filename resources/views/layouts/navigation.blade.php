@@ -75,7 +75,6 @@
         @else
             <div class="flex items-center gap-2">
                 <a href="{{ route('login') }}" class="text-xs font-medium text-slate-600 hover:text-indigo-600">Log in</a>
-                <a href="{{ route('register') }}" class="text-xs font-medium text-indigo-600 hover:text-indigo-700">Register</a>
             </div>
         @endauth
     </div>

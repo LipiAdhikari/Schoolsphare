@@ -73,22 +73,21 @@ class RoleAccessTest extends TestCase
     }
 
     /**
-     * Test that public registration defaults to student role and rejects role spoofing.
+     * Test that public registration is disabled and cannot be used to create an admin.
      */
-    public function test_public_registration_cannot_spoof_admin_role(): void
+    public function test_public_registration_cannot_create_an_admin(): void
     {
         $response = $this->post('/register', [
             'name' => 'Sneaky Visitor',
             'email' => 'visitor@example.com',
             'password' => 'password123',
             'password_confirmation' => 'password123',
-            'role' => 'admin', // Malicious attempt to escalate role
+            'role' => 'admin',
         ]);
 
-        $response->assertRedirect('/dashboard');
+        $response->assertNotFound();
 
-        $user = User::where('email', 'visitor@example.com')->first();
-        $this->assertNotNull($user);
-        $this->assertEquals('student', $user->role, 'Public registration must default to student and reject role spoofing');
+        $this->assertGuest();
+        $this->assertDatabaseMissing('users', ['email' => 'visitor@example.com']);
     }
 }

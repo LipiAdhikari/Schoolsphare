@@ -84,6 +84,22 @@ class Student extends Model
     }
 
     /**
+     * Examination results recorded for this student.
+     */
+    public function examResults(): HasMany
+    {
+        return $this->hasMany(ExamResult::class);
+    }
+
+    /**
+     * Fee invoices billed to this student.
+     */
+    public function feeInvoices(): HasMany
+    {
+        return $this->hasMany(FeeInvoice::class);
+    }
+
+    /**
      * Combined student full name.
      */
     protected function fullName(): Attribute

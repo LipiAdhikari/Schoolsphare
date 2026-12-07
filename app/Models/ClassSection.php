@@ -46,6 +46,14 @@ class ClassSection extends Model
     }
 
     /**
+     * Weekly timetable lessons for this section.
+     */
+    public function timetableEntries(): HasMany
+    {
+        return $this->hasMany(TimetableEntry::class);
+    }
+
+    /**
      * Full combined name (e.g. "Grade 10 — Section A").
      */
     protected function fullName(): Attribute

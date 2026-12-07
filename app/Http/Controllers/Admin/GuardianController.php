@@ -10,6 +10,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 class GuardianController extends Controller
@@ -128,12 +129,19 @@ class GuardianController extends Controller
      */
     public function update(Request $request, Guardian $guardian): RedirectResponse
     {
+        $emailRules = ['nullable', 'email', 'max:150'];
+
+        // A guardian with a portal account must not collide with another user's email.
+        if ($guardian->user_id) {
+            $emailRules[] = Rule::unique('users', 'email')->ignore($guardian->user_id);
+        }
+
         $validated = $request->validate([
             'first_name' => ['required', 'string', 'max:100'],
             'last_name' => ['required', 'string', 'max:100'],
             'relationship' => ['required', 'string', 'max:50'],
             'phone' => ['required', 'string', 'max:30'],
-            'email' => ['nullable', 'email', 'max:150'],
+            'email' => $emailRules,
             'occupation' => ['nullable', 'string', 'max:100'],
             'address' => ['nullable', 'string', 'max:500'],
         ]);

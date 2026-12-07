@@ -33,4 +33,12 @@ class Subject extends Model
     {
         return $this->hasMany(TeachingAssignment::class, 'subject_id');
     }
+
+    /**
+     * Timetable lessons scheduled for this subject.
+     */
+    public function timetableEntries(): HasMany
+    {
+        return $this->hasMany(TimetableEntry::class);
+    }
 }

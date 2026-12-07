@@ -27,6 +27,14 @@ class Enrollment extends Model
     }
 
     /**
+     * Rich student profile linked through the account id.
+     */
+    public function studentProfile(): BelongsTo
+    {
+        return $this->belongsTo(Student::class, 'student_id', 'user_id');
+    }
+
+    /**
      * Academic year of the enrollment.
      */
     public function academicYear(): BelongsTo

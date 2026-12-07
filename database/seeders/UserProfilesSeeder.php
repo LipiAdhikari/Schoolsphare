@@ -9,16 +9,21 @@ use App\Models\Guardian;
 use App\Models\Student;
 use App\Models\Teacher;
 use App\Models\User;
+use Database\Seeders\Concerns\PreventsProductionSeeding;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
 
 class UserProfilesSeeder extends Seeder
 {
+    use PreventsProductionSeeding;
+
     /**
      * Run the database seeds.
      */
     public function run(): void
     {
+        $this->guardDemoData();
+
         $currentYear = AcademicYear::current()->first();
         $grade10A = ClassSection::whereHas('schoolClass', function ($q) {
             $q->where('numeric_level', 10);

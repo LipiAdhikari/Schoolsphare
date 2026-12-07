@@ -51,4 +51,20 @@ class AcademicYear extends Model
     {
         return $this->hasMany(Enrollment::class);
     }
+
+    /**
+     * Fee invoices raised during this academic year.
+     */
+    public function feeInvoices(): HasMany
+    {
+        return $this->hasMany(FeeInvoice::class);
+    }
+
+    /**
+     * Lessons scheduled during this academic year.
+     */
+    public function timetableEntries(): HasMany
+    {
+        return $this->hasMany(TimetableEntry::class);
+    }
 }

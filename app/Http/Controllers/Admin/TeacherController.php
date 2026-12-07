@@ -10,6 +10,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 class TeacherController extends Controller
@@ -149,9 +150,16 @@ class TeacherController extends Controller
             'first_name' => ['required', 'string', 'max:100'],
             'last_name' => ['required', 'string', 'max:100'],
             'gender' => ['required', 'in:male,female,other'],
-            'email' => ['nullable', 'email', 'max:150', 'unique:teachers,email,' . $teacher->id],
+            'email' => [
+                'nullable',
+                'email',
+                'max:150',
+                Rule::unique('teachers', 'email')->ignore($teacher->id),
+                // The linked portal account keeps the same email, so ignore it when checking users.
+                Rule::unique('users', 'email')->ignore($teacher->user_id),
+            ],
             'phone' => ['required', 'string', 'max:30'],
-            'employee_number' => ['required', 'string', 'max:50', 'unique:teachers,employee_number,' . $teacher->id],
+            'employee_number' => ['required', 'string', 'max:50', Rule::unique('teachers', 'employee_number')->ignore($teacher->id)],
             'qualification' => ['nullable', 'string', 'max:150'],
             'specialization' => ['nullable', 'string', 'max:150'],
             'joining_date' => ['required', 'date'],

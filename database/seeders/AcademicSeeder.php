@@ -9,15 +9,20 @@ use App\Models\SchoolClass;
 use App\Models\Subject;
 use App\Models\TeachingAssignment;
 use App\Models\User;
+use Database\Seeders\Concerns\PreventsProductionSeeding;
 use Illuminate\Database\Seeder;
 
 class AcademicSeeder extends Seeder
 {
+    use PreventsProductionSeeding;
+
     /**
      * Run the database seeds.
      */
     public function run(): void
     {
+        $this->guardDemoData();
+
         // 1. Current Academic Year
         $academicYear = AcademicYear::updateOrCreate(
             ['name' => '2026-2027'],

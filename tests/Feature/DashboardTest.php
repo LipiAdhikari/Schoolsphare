@@ -19,7 +19,8 @@ class DashboardTest extends TestCase
 
         $response->assertStatus(200);
         $response->assertSee('SchoolSphere');
-        $response->assertSee('Sign In to Portal');
+        $response->assertSee('Run your whole school');
+        $response->assertSee('Accounts are provided by your school administrator.');
     }
 
     /**

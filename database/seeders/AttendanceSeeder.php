@@ -9,15 +9,20 @@ use App\Models\ClassSection;
 use App\Models\Student;
 use App\Models\User;
 use Carbon\Carbon;
+use Database\Seeders\Concerns\PreventsProductionSeeding;
 use Illuminate\Database\Seeder;
 
 class AttendanceSeeder extends Seeder
 {
+    use PreventsProductionSeeding;
+
     /**
      * Run the database seeds.
      */
     public function run(): void
     {
+        $this->guardDemoData();
+
         $currentYear = AcademicYear::current()->first();
         if (!$currentYear) {
             return;

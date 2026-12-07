@@ -110,11 +110,13 @@ graph TD
 * `/admin/guardians` &rarr; Guardian profiles & student linkage
 * `/admin/attendance` &rarr; Attendance oversight & session reports
 * `/admin/exams` &rarr; Exam creation, schedule, grading scales, results publication
-* `/admin/fees` &rarr; Fee structures, invoices, payment entries, balance tracking
+* `/admin/fee-types` &rarr; Fee categories and activation
+* `/admin/invoices` &rarr; Itemised invoices, adjustments, cancellation, payment entry, receipts
+* `/admin/payments/{payment}/reverse` &rarr; Soft-reverse a recorded payment (history preserved)
 * `/admin/timetables` &rarr; Weekly schedule builder with conflict validation
-* `/admin/announcements` &rarr; Audience-targeted notice publication
-* `/admin/reports` &rarr; Aggregate reports & exports
-* `/admin/audit-logs` &rarr; Activity audit records
+* `/admin/announcements` &rarr; Audience-targeted notice publication (draft/publish/delete)
+* `/admin/reports` &rarr; Aggregate reports & CSV exports
+* `/admin/audit-logs` &rarr; Append-only activity audit records
 
 ### 5.4 Teacher Routes (`middleware: ['auth', 'active', 'role:teacher']`)
 * `/teacher/dashboard` &rarr; Assigned classes, today's schedule, pending tasks
@@ -135,10 +137,11 @@ graph TD
 
 ### 5.6 Parent Routes (`middleware: ['auth', 'active', 'role:parent']`)
 * `/parent/dashboard` &rarr; Overview with child switcher for multi-student parents
-* `/parent/students/{student}/attendance` &rarr; Child's attendance history
-* `/parent/students/{student}/results` &rarr; Child's published exam results
-* `/parent/students/{student}/timetable` &rarr; Child's timetable
-* `/parent/students/{student}/fees` &rarr; Child's fee invoices & payment receipts
+* `/parent/results` &rarr; Child's published exam results (child selected per query/record)
+* `/parent/students/{student}/fees/{invoice}` &rarr; Child's fee invoice detail
+* `/parent/students/{student}/fees/payments/{payment}/receipt` &rarr; Child's printable receipt
+* `/parent/fees` &rarr; Linked children's fee invoices & payment history
+* `/parent/timetable` &rarr; Child's timetable (optional `?student_id=` scoped to linked children)
 * `/parent/announcements` &rarr; Parent-targeted notices
 
 ---

@@ -5,9 +5,9 @@
 The database design adheres strictly to relational database principles with MySQL / MariaDB conventions in Laravel 12:
 1. **Explicit Foreign Keys:** Enforced at database engine level with cascade or restrict rules.
 2. **Historical Preservation:** Student enrollments are linked per academic year, ensuring past academic history remains intact even after students move up grades or exit.
-3. **Financial Precision:** Currency fields use `DECIMAL(10, 2)` to eliminate floating-point rounding errors.
+3. **Financial Precision:** Currency fields use `DECIMAL(12, 2)` to eliminate floating-point rounding errors.
 4. **Duplicate Prevention:** Unique composite keys prevent duplicate attendance records for the same student session, duplicate marks entries for the same exam subject, and conflicting timetable allocations.
-5. **Soft Deactivation over Silent Deletion:** Profiles and accounts utilize status enums (`active`, `inactive`) rather than destructive cascading deletes.
+5. **Soft Deactivation over Silent Deletion:** Profiles and accounts utilize status enums (`active`, `inactive`) rather than destructive cascading deletes. Financial records and payments are never deleted; cancelled invoices and reversed payments are retained for audit.
 
 ---
 
@@ -250,6 +250,7 @@ erDiagram
         string name "Tuition, Lab Fee, Transport"
         string code UK
         string description "nullable"
+        boolean is_active "default true"
         timestamps created_at_updated_at
     }
 
@@ -260,18 +261,19 @@ erDiagram
         bigint academic_year_id FK
         date issue_date
         date due_date
-        decimal total_amount "10,2"
-        decimal paid_amount "10,2 default 0.00"
+        decimal total_amount "12,2"
+        decimal paid_amount "12,2 default 0.00"
         enum status "unpaid, partially_paid, paid, overdue, cancelled"
+        text notes "nullable"
         timestamps created_at_updated_at
     }
 
     FEE_INVOICE_ITEMS {
         bigint id PK
         bigint fee_invoice_id FK
-        bigint fee_type_id FK
+        bigint fee_type_id FK "nullable"
         string description "nullable"
-        decimal amount "10,2"
+        decimal amount "12,2"
         timestamps created_at_updated_at
     }
 
@@ -279,12 +281,14 @@ erDiagram
         bigint id PK
         string payment_number UK
         bigint fee_invoice_id FK
-        decimal amount "10,2"
+        decimal amount "12,2"
         date payment_date
         enum payment_method "cash, bank_transfer, cheque, online"
         string reference_number "nullable"
-        bigint received_by_user_id FK
+        bigint received_by_user_id FK "nullable"
         text notes "nullable"
+        timestamp reversed_at "nullable"
+        bigint reversed_by_user_id FK "nullable"
         timestamps created_at_updated_at
     }
 
@@ -344,3 +348,12 @@ erDiagram
 5. **Timetable Conflict Avoidance:**
    * Index on `(academic_year_id, teacher_id, day_of_week, start_time)` &rarr; Accelerates conflict detection queries for overlapping teacher schedules.
    * Index on `(academic_year_id, class_section_id, day_of_week, start_time)` &rarr; Prevents scheduling overlapping periods for the same class section.
+   * Overlap rules are enforced in `TimetableController` (the same teacher or class section cannot be booked for intersecting times in one academic year). Adjacent periods are allowed.
+6. **Fees & Payments:**
+   * Unique `fee_types.code`, `fee_invoices.invoice_number`, and `payments.payment_number`.
+   * `fee_invoices.total_amount` and `paid_amount` are always recalculated server-side from item lines and non-reversed payments; client-supplied totals are ignored.
+   * Payments are soft-reversed via `reversed_at` / `reversed_by_user_id` rather than deleted, preserving financial history. Overpayment beyond the outstanding balance is rejected.
+   * Cancelled invoices keep their items and payments; recording new payments against a cancelled invoice is blocked. Fully paid invoices cannot be cancelled.
+7. **Announcements & Audit Trail:**
+   * Index on `(status, target_role, published_at)` supports audience/visibility filtering.
+   * `audit_logs` records actor, action, polymorphic target (`auditable_type`/`auditable_id`), before/after JSON, IP address, and user agent, and is append-only (created timestamp only).

@@ -126,4 +126,20 @@ class User extends Authenticatable
     {
         return $this->hasOne(Guardian::class);
     }
+
+    /**
+     * Timetable lessons delivered by this teacher account.
+     */
+    public function timetableEntries(): \Illuminate\Database\Eloquent\Relations\HasMany
+    {
+        return $this->hasMany(TimetableEntry::class, 'teacher_id');
+    }
+
+    /**
+     * Announcements authored by this account.
+     */
+    public function announcements(): \Illuminate\Database\Eloquent\Relations\HasMany
+    {
+        return $this->hasMany(Announcement::class, 'published_by_user_id');
+    }
 }
