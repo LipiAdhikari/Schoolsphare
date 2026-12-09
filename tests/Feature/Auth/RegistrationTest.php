@@ -10,31 +10,39 @@ class RegistrationTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_public_registration_screen_is_not_available(): void
+    public function test_signup_creates_a_pending_account_that_cannot_sign_in(): void
     {
-        $this->get('/register')->assertNotFound();
-    }
+        $this->get('/register')->assertOk();
 
-    public function test_public_registration_cannot_create_users(): void
-    {
-        $response = $this->post('/register', [
+        $this->post('/register', [
             'name' => 'Test User',
             'email' => 'test@example.com',
-            'password' => 'password',
-            'password_confirmation' => 'password',
-        ]);
+            'password' => 'password123',
+            'password_confirmation' => 'password123',
+        ])->assertRedirect('/login');
 
-        $response->assertNotFound();
-
+        $this->post('/login', ['email' => 'test@example.com', 'password' => 'password123'])
+            ->assertSessionHasErrors('email');
         $this->assertGuest();
-        $this->assertDatabaseMissing('users', ['email' => 'test@example.com']);
-        $this->assertSame(0, User::count());
     }
 
-    public function test_login_page_explains_that_accounts_are_admin_issued(): void
+    public function test_admin_can_approve_a_request_but_not_as_admin(): void
     {
-        $this->get('/login')
-            ->assertOk()
-            ->assertSee('School accounts are provided by the school administrator.');
+        $admin = User::factory()->create(['role' => 'admin', 'status' => 'active']);
+        $applicant = User::factory()->create(['role' => 'pending', 'status' => 'pending']);
+        $url = route('admin.account-requests.approve', $applicant);
+
+        $this->actingAs($admin)->get(route('admin.account-requests.index'))->assertOk()->assertSee($applicant->email);
+        $this->actingAs($admin)->patch($url, ['role' => 'admin'])->assertSessionHasErrors('role');
+        $this->actingAs($admin)->patch($url, ['role' => 'student']);
+
+        $this->assertDatabaseHas('users', ['id' => $applicant->id, 'role' => 'student', 'status' => 'active']);
+    }
+
+    public function test_non_admin_cannot_see_requests(): void
+    {
+        $student = User::factory()->create(['role' => 'student', 'status' => 'active']);
+
+        $this->actingAs($student)->get(route('admin.account-requests.index'))->assertForbidden();
     }
 }

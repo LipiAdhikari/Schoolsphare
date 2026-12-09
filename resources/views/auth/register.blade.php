@@ -1,26 +1,20 @@
-<x-guest-layout title="Account access - SchoolSphere">
-    <div>
-        <span class="auth-chip">Account access</span>
+<x-guest-layout title="Request access - SchoolSphere">
+    <span class="auth-chip">Request access</span>
+    <h1 class="mt-4 text-[1.75rem] font-bold tracking-tight text-slate-950">Create your account</h1>
+    <p class="mt-2 text-sm leading-6 text-slate-500">A school administrator reviews each request before you can sign in.</p>
 
-        <h1 class="mt-4 text-[1.75rem] font-bold tracking-tight text-slate-950 sm:text-[1.9rem]">
-            Accounts are provided by the school
-        </h1>
-        <p class="mt-2 text-sm leading-6 text-slate-500">
-            SchoolSphere does not offer public sign-up. Your student, teacher, or parent account is provided by the school administrator.
-        </p>
-        <p class="mt-3 text-sm leading-6 text-slate-500">
-            Contact your school administrator if you need portal access or have forgotten your sign-in details.
-        </p>
-    </div>
+    <form method="POST" action="{{ route('register') }}" class="mt-6 space-y-4">
+        @csrf
+        @foreach (['name' => ['Full name', 'text'], 'email' => ['Email address', 'email'], 'password' => ['Password', 'password'], 'password_confirmation' => ['Confirm password', 'password']] as $field => [$label, $type])
+            <div>
+                <label for="{{ $field }}" class="auth-label">{{ $label }}</label>
+                <input id="{{ $field }}" name="{{ $field }}" type="{{ $type }}" class="auth-input" required
+                       @if ($type !== 'password') value="{{ old($field) }}" @endif>
+                @error($field)<p class="mt-1.5 text-xs font-medium text-rose-600">{{ $message }}</p>@enderror
+            </div>
+        @endforeach
+        <button type="submit" class="auth-submit">Send request</button>
+    </form>
 
-    <div class="mt-7 rounded-2xl border border-slate-200 bg-slate-50 p-4 text-sm leading-6 text-slate-600">
-        Already have an account? Sign in with the credentials provided by your school.
-    </div>
-
-    <a href="{{ route('login') }}" class="auth-submit mt-6">
-        <span>Go to sign in</span>
-        <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" aria-hidden="true">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5 21 12m0 0-7.5 7.5M21 12H3" />
-        </svg>
-    </a>
+    <p class="mt-6 text-center text-sm text-slate-500">Already approved? <a href="{{ route('login') }}" class="auth-link">Sign in</a></p>
 </x-guest-layout>
