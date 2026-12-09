@@ -72,22 +72,18 @@ class RoleAccessTest extends TestCase
         $this->assertGuest();
     }
 
-    /**
-     * Test that public registration is disabled and cannot be used to create an admin.
-     */
-    public function test_public_registration_cannot_create_an_admin(): void
+    public function test_signup_cannot_create_an_admin(): void
     {
-        $response = $this->post('/register', [
+        $this->post('/register', [
             'name' => 'Sneaky Visitor',
             'email' => 'visitor@example.com',
             'password' => 'password123',
             'password_confirmation' => 'password123',
             'role' => 'admin',
+            'status' => 'active',
         ]);
 
-        $response->assertNotFound();
-
         $this->assertGuest();
-        $this->assertDatabaseMissing('users', ['email' => 'visitor@example.com']);
+        $this->assertDatabaseHas('users', ['email' => 'visitor@example.com', 'role' => 'pending', 'status' => 'pending']);
     }
 }

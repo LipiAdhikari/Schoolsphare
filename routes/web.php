@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Admin\AcademicYearController;
+use App\Http\Controllers\Admin\AccountRequestController;
 use App\Http\Controllers\Admin\AnnouncementController;
 use App\Http\Controllers\Admin\AttendanceController;
 use App\Http\Controllers\Admin\AuditLogController;
@@ -41,6 +42,10 @@ Route::get('/dashboard', [DashboardController::class, 'index'])
 // Administrator Routes (Protected with auth, active status, role:admin)
 Route::middleware(['auth', 'active', 'role:admin'])->prefix('admin')->name('admin.')->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+
+    Route::get('account-requests', [AccountRequestController::class, 'index'])->name('account-requests.index');
+    Route::patch('account-requests/{user}', [AccountRequestController::class, 'approve'])->name('account-requests.approve');
+    Route::delete('account-requests/{user}', [AccountRequestController::class, 'reject'])->name('account-requests.reject');
 
     // Phase 4: Academic Structure
     Route::resource('academic-years', AcademicYearController::class)->only(['index', 'store']);

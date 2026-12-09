@@ -104,9 +104,6 @@
     </form>
 
     <div class="mt-7 border-t border-slate-100 pt-5 text-center text-sm text-slate-500">
-        <p>School accounts are provided by the school administrator.</p>
-        <p class="mt-1 text-[11px] leading-5 text-slate-400">
-            Contact your school administrator if you need portal access.
-        </p>
+        <p>New here? <a href="{{ route('register') }}" class="auth-link">Request an account</a></p>
     </div>
 </x-guest-layout>
