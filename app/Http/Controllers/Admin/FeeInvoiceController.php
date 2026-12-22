@@ -44,11 +44,11 @@ class FeeInvoiceController extends Controller
         if ($request->filled('search')) {
             $term = $request->input('search');
             $query->where(function ($q) use ($term) {
-                $q->where('invoice_number', 'like', "%{$term}%")
+                $q->whereLike('invoice_number', "%{$term}%")
                     ->orWhereHas('student', function ($studentQuery) use ($term) {
-                        $studentQuery->where('first_name', 'like', "%{$term}%")
-                            ->orWhere('last_name', 'like', "%{$term}%")
-                            ->orWhere('admission_number', 'like', "%{$term}%");
+                        $studentQuery->whereLike('first_name', "%{$term}%")
+                            ->orWhereLike('last_name', "%{$term}%")
+                            ->orWhereLike('admission_number', "%{$term}%");
                     });
             });
         }
