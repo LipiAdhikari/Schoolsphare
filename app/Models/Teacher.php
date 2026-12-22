@@ -78,11 +78,11 @@ class Teacher extends Model
         }
 
         return $query->where(function ($q) use ($term) {
-            $q->where('first_name', 'like', "%{$term}%")
-              ->orWhere('last_name', 'like', "%{$term}%")
-              ->orWhere('employee_number', 'like', "%{$term}%")
-              ->orWhere('specialization', 'like', "%{$term}%")
-              ->orWhere('email', 'like', "%{$term}%");
+            $q->whereLike('first_name', "%{$term}%")
+              ->orWhereLike('last_name', "%{$term}%")
+              ->orWhereLike('employee_number', "%{$term}%")
+              ->orWhereLike('specialization', "%{$term}%")
+              ->orWhereLike('email', "%{$term}%");
         });
     }
 }

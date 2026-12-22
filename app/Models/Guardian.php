@@ -62,10 +62,10 @@ class Guardian extends Model
         }
 
         return $query->where(function ($q) use ($term) {
-            $q->where('first_name', 'like', "%{$term}%")
-              ->orWhere('last_name', 'like', "%{$term}%")
-              ->orWhere('phone', 'like', "%{$term}%")
-              ->orWhere('email', 'like', "%{$term}%");
+            $q->whereLike('first_name', "%{$term}%")
+              ->orWhereLike('last_name', "%{$term}%")
+              ->orWhereLike('phone', "%{$term}%")
+              ->orWhereLike('email', "%{$term}%");
         });
     }
 }
