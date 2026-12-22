@@ -2,6 +2,7 @@ databases:
   - name: schoolsphere-db
     plan: free
     region: singapore
+    ipAllowList: [] # reachable only from Render services
 
 services:
   - type: web
