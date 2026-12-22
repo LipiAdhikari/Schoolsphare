@@ -10,7 +10,7 @@ services:
     runtime: docker
     plan: free
     region: singapore
-    branch: claude/fervent-darwin-rk63ql
+    branch: main
     autoDeployTrigger: "off"
     healthCheckPath: /up
     domains:
