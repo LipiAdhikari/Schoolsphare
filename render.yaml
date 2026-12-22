@@ -13,8 +13,9 @@ services:
     branch: main
     autoDeployTrigger: "off"
     healthCheckPath: /up
-    # Add schoolsphere.lipiadhikari.com.np in the dashboard (Settings > Custom Domains)
-    # after the first deploy: a Blueprint is refused if the domain is attached elsewhere.
+    # Render refuses this file while the domain is attached to another service.
+    domains:
+      - schoolsphere.lipiadhikari.com.np
     envVars:
       - key: APP_NAME
         value: SchoolSphere

@@ -1,7 +1,5 @@
 *.log
 .DS_Store
-.env
-.env.*
 !.env.example
 !.env.production.example
 *.sql
@@ -15,7 +13,6 @@
 /.idea
 /.nova
 /.phpunit.cache
-/.vscode
 /.zed
 /auth.json
 /node_modules
@@ -28,3 +25,4 @@
 Homestead.json
 Homestead.yaml
 Thumbs.db
+config.bat
