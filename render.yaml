@@ -13,8 +13,8 @@ services:
     branch: main
     autoDeployTrigger: "off"
     healthCheckPath: /up
-    domains:
-      - schoolsphere.lipiadhikari.com.np
+    # Add schoolsphere.lipiadhikari.com.np in the dashboard (Settings > Custom Domains)
+    # after the first deploy: a Blueprint is refused if the domain is attached elsewhere.
     envVars:
       - key: APP_NAME
         value: SchoolSphere
